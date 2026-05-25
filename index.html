@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="買い物メモ">
+<title>買い物メモ</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, 'Hiragino Sans', sans-serif; background: #f2f2f7; }
+
+header {
+  background: #fff;
+  padding: 16px;
+  border-bottom: 1px solid #c6c6c8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header h1 { font-size: 18px; font-weight: 700; color: #000; }
+
+.add-area {
+  background: #fff;
+  padding: 10px 12px;
+  border-bottom: 1px solid #c6c6c8;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.add-area select {
+  font-size: 13px;
+  padding: 8px 4px;
+  border: 1px solid #c6c6c8;
+  border-radius: 8px;
+  background: #f2f2f7;
+  color: #000;
+  flex-shrink: 0;
+}
+.add-area input {
+  flex: 1;
+  font-size: 15px;
+  padding: 8px 10px;
+  border: 1px solid #c6c6c8;
+  border-radius: 8px;
+  background: #f2f2f7;
+  color: #000;
+  min-width: 0;
+  -webkit-appearance: none;
+}
+.add-area button {
+  background: #34c759;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 24px;
+  font-weight: 300;
+  cursor: pointer;
+  line-height: 1;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.list-wrap { padding: 12px 12px 0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #c6c6c8;
+}
+thead tr { background: #f2f2f7; }
+thead th {
+  font-size: 12px;
+  color: #6e6e73;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-bottom: 1px solid #c6c6c8;
+  text-align: center;
+}
+thead th:nth-child(2),
+thead th:nth-child(3) { text-align: left; }
+
+tbody tr { border-bottom: 1px solid #e5e5ea; }
+tbody tr:last-child { border-bottom: none; }
+
+td { padding: 10px 6px; vertical-align: middle; }
+td:nth-child(1) { width: 48px; text-align: center; }
+td:nth-child(2) { width: 125px; border-left: 1px solid #e5e5ea; border-right: 1px solid #e5e5ea; }
+
+.chk-box {
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid #8e8e93;
+  border-radius: 6px;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chk-box.on { background: #34c759; border-color: #34c759; }
+.chk-box.on::after { content: '✓'; color: #fff; font-size: 16px; font-weight: 700; }
+
+.cat-inner { display: flex; align-items: center; gap: 5px; }
+.cat-icon {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.cat-txt { font-size: 12px; color: #3c3c43; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px; }
+
+.name-inner { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.name-txt { font-size: 15px; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+tr.done .name-txt { text-decoration: line-through; color: #8e8e93; }
+tr.done .cat-inner { opacity: 0.4; }
+
+.del-btn {
+  background: none; border: none;
+  color: #c7c7cc; font-size: 20px;
+  cursor: pointer; line-height: 1;
+  padding: 2px 6px; flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.empty-msg { text-align: center; padding: 30px; color: #8e8e93; font-size: 14px; }
+
+.footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px 30px;
+}
+.footer span { font-size: 13px; color: #8e8e93; }
+.clear-btn {
+  font-size: 13px; color: #ff3b30;
+  background: none; border: 1px solid #ff3b30;
+  border-radius: 8px; padding: 6px 12px; cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛒 買い物メモ</h1>
+  <span id="hd-count" style="font-size:13px;color:#8e8e93;">0件</span>
+</header>
+
+<div class="add-area">
+  <select id="sel">
+    <option value="0">🥦 野菜・果物</option>
+    <option value="1">🐟 肉・魚</option>
+    <option value="2">🍫 お菓子</option>
+    <option value="3">❄️ 冷凍食品</option>
+    <option value="4">🍺 酒・飲み物</option>
+    <option value="5">🧂 調味料</option>
+    <option value="6">🧴 日用品</option>
+    <option value="7">📦 その他</option>
+  </select>
+  <input id="inp" type="text" placeholder="商品名を入力…">
+  <button id="add-btn">＋</button>
+</div>
+
+<div class="list-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>済</th>
+        <th>大分類</th>
+        <th>商品名</th>
+      </tr>
+    </thead>
+    <tbody id="tb">
+      <tr><td colspan="3" class="empty-msg">商品を追加してください</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <span id="ft-count">0件</span>
+  <button class="clear-btn" id="clear-btn">チェック済みを削除</button>
+</div>
+
+<script>
+var CATS = [
+  { n: '野菜・果物', e: '🥦', bg: '#E1F5EE' },
+  { n: '肉・魚',    e: '🐟', bg: '#FAECE7' },
+  { n: 'お菓子',   e: '🍫', bg: '#FBEAF0' },
+  { n: '冷凍食品', e: '❄️', bg: '#E6F1FB' },
+  { n: '酒・飲み物',e: '🍺', bg: '#EAF3DE' },
+  { n: '調味料',   e: '🧂', bg: '#FAEEDA' },
+  { n: '日用品',   e: '🧴', bg: '#F1EFE8' },
+  { n: 'その他',   e: '📦', bg: '#EEEDFE' },
+];
+
+var items = [];
+var nid = 1;
+
+function addItem() {
+  var sel = document.getElementById('sel');
+  var inp = document.getElementById('inp');
+  var ci = parseInt(sel.value);
+  var v = inp.value.trim();
+  if (!v) return;
+  items.push({ id: nid++, ci: ci, v: v, done: false });
+  inp.value = '';
+  render();
+  inp.focus();
+}
+
+function toggle(id) {
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].id === id) { items[i].done = !items[i].done; break; }
+  }
+  render();
+}
+
+function del(id) {
+  var next = [];
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].id !== id) next.push(items[i]);
+  }
+  items = next;
+  render();
+}
+
+function clearDone() {
+  var next = [];
+  for (var i = 0; i < items.length; i++) {
+    if (!items[i].done) next.push(items[i]);
+  }
+  items = next;
+  render();
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function render() {
+  var tb = document.getElementById('tb');
+  var total = items.length;
+  document.getElementById('hd-count').textContent = total + '件';
+  document.getElementById('ft-count').textContent = total + '件';
+
+  if (total === 0) {
+    tb.innerHTML = '<tr><td colspan="3" class="empty-msg">商品を追加してください</td></tr>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var c = CATS[it.ci];
+    var id = it.id;
+    html += '<tr class="' + (it.done ? 'done' : '') + '">';
+    html += '<td><div class="chk-box' + (it.done ? ' on' : '') + '" onclick="toggle(' + id + ')"></div></td>';
+    html += '<td><div class="cat-inner"><div class="cat-icon" style="background:' + c.bg + '">' + c.e + '</div><span class="cat-txt">' + esc(c.n) + '</span></div></td>';
+    html += '<td><div class="name-inner"><span class="name-txt">' + esc(it.v) + '</span><button class="del-btn" onclick="del(' + id + ')">×</button></div></td>';
+    html += '</tr>';
+  }
+  tb.innerHTML = html;
+}
+
+document.getElementById('add-btn').addEventListener('click', function() {
+  addItem();
+});
+
+document.getElementById('inp').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addItem();
+});
+
+document.getElementById('clear-btn').addEventListener('click', function() {
+  clearDone();
+});
+
+render();
+</script>
+</body>
+</html>
